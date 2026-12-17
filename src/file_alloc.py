@@ -75,6 +75,13 @@ def run(data, allocator):
         print(map_str(disk))
     return disk, results
 
+def internal_frag(size_kb, block_kb):
+    return ceil(size_kb / block_kb) * block_kb - size_kb
+
+
+def read_cost(method, n):
+    return {"contiguous": 1, "linked": n, "indexed": 2}[method]
+
 
 if __name__ == "__main__":
     data = load("data/test3.json")
@@ -83,3 +90,5 @@ if __name__ == "__main__":
                     ("indexed", alloc_indexed)]:
         print("---", name)
         print(run(data, f)[1])
+        
+        
