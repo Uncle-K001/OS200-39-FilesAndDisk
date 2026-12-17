@@ -24,3 +24,29 @@ def load(path):
     def delete(self, name):
         for i in self.files.pop(name, []):
             self.blocks[i] = None
+            
+            def place(disk, name, idx):
+    for i in idx:
+        disk.blocks[i] = name
+    disk.files[name] = idx
+    return True
+
+def alloc_contiguous(disk, name, need):
+    run = 0
+    for i, b in enumerate(disk.blocks):
+        run = run + 1 if b is None else 0
+        if run == need:
+            return place(disk, name, list(range(i - need + 1, i + 1)))
+    return False   # external fragmentation
+
+def alloc_linked(disk, name, need):
+    free = disk.free_blocks()
+    if len(free) < need:
+        return False
+    return place(disk, name, free[:need])
+
+def alloc_indexed(disk, name, need):
+    free = disk.free_blocks()
+    if len(free) < need + 1:
+        return False
+    return place(disk, name, free[:need + 1])  # first block = index block
