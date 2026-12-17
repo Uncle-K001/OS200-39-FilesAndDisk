@@ -1,5 +1,4 @@
-
-{"disk_blocks": 16, "block_size_kb": 4,
+ {"disk_blocks": 16, "block_size_kb": 4,
  "operations": [
   {"op": "create", "name": "A", "size_kb": 16},
   {"op": "create", "name": "B", "size_kb": 12},
