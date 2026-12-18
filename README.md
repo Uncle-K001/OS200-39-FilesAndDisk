@@ -1,101 +1,105 @@
-# OS200-Group39-FilesAndDisk
 
-Operating Systems group semester project, Valley View University, Fall 2026.
-**Option 5: Files and disk.**
+# Disk Scheduling Simulator
+**Module:** Module 2 - Disk Scheduling Algorithms
+**Module Owner:** Florence Sab Siebik
 
-| Module | Topic | Owner |
-|---|---|---|
-| **1** | **File allocation: contiguous, linked, indexed** | **Awande Akuka Moses - 225IT01000101** |
-| 2 | Disk scheduling: FCFS, SSTF, SCAN, C-SCAN, LOOK | Agyei Ebenezer Yeboah - 225IT01000105 |
-| 3 | Buffering and caching effect on I/O | Florence Sab Siebik - 225IT02000363 |
+## 1. Project Description
 
-## Module 1: File Allocation
+This project is a Disk Scheduling Simulator developed using Python.
 
-**Module owner:** Awande Akuka Moses
+It demonstrates how different disk scheduling algorithms organise disk requests and calculate the total movement of the disk head.
 
-Simulates three ways of storing files on a disk: contiguous, linked and indexed.
-For each method it shows the disk block map after every operation, which files
-failed (for example because of external fragmentation), and a coloured chart.
+The purpose is to compare the performance of different algorithms and identify which one produces the lowest head movement.
 
-### Install
+## 2. Algorithms Implemented
 
-    py -m venv .venv
-    .venv\Scripts\python.exe -m pip install -r requirements.txt
+The simulator implements five disk scheduling algorithms:
 
-### Run
+1. FCFS (First Come First Served)
+2. SSTF (Shortest Seek Time First)
+3. SCAN (Elevator Algorithm)
+4. C-SCAN (Circular SCAN)
+5. LOOK
 
-    .venv\Scripts\python.exe src/file_alloc.py
+## 3. Technologies Used
 
-A chart opens with boxes for **Disk blocks** and **Block KB**. Change a value and
-click **Rerun** to see the result change.
+- Python 3
+- Visual Studio Code
+- CSV files
+- Matplotlib
+- Python unittest module
 
-To use another input file, change `data/test3.json` at the bottom of
-`src/file_alloc.py` to `data/test1.json` or `data/test2.json`.
+## 4. Project Files
 
-### Test
+- main.py - Runs the main disk scheduling program.
+- fcfs.py - Contains the FCFS algorithm.
+- sstf.py - Contains the SSTF algorithm.
+- scan.py - Contains the SCAN algorithm.
+- cscan.py - Contains the C-SCAN algorithm.
+- look.py - Contains the LOOK algorithm.
+- comparison.py - Compares the five algorithms.
+- visualization.py - Displays the comparison bar chart.
+- test_module2.py - Contains unit tests.
+- input.csv - Main input file.
+- test2.csv - Second test input.
+- test3.csv - Third test input.
 
-    .venv\Scripts\python.exe -m unittest tests.test_file_alloc -v
+## 5. How to Run the Program
 
-### Input files
-- `data/test1.json`: simple case, everything fits.
-- `data/test2.json`: mixed creates and deletes.
-- `data/test3.json`: edge case. After deleting A and C there are enough free
-  blocks in total, but no run of 5, so contiguous fails on E while linked and
-  indexed succeed.
+1. Install Python 3.
+2. Install Matplotlib using:
 
-### Metrics
-- Internal fragmentation: `ceil(size / block) * block - size`
-- Reads to reach block n: contiguous = 1, linked = n, indexed = 2
+   python -m pip install matplotlib
 
----
+3. Open the project folder in Visual Studio Code.
+4. Open the terminal.
+5. Run the program using:
 
-## Module 2: Disk Scheduling
+   python main.py
 
-**Module owner:** Agyei Ebenezer Yeboah
+6. View the results in the terminal and the comparison chart.
 
-### Install
+## 6. Input Format
 
-Requires Python 3.9 or newer.
+The program reads disk information from a CSV file.
 
-    python -m pip install matplotlib pytest
+Example:
 
-### Run
+head,50
+disk_size,200
+direction,right
+requests,82,170,43,140,24,16,190
 
-    python disk_scheduling.py
-    python disk_scheduling.py disk_test_1.csv
-    python disk_visual.py
-    python disk_visual.py --show
+The input contains:
+- Starting disk-head position.
+- Total disk size.
+- Initial direction.
+- Disk request queue.
 
-Change parameters while running:
+## 7. Testing
 
-    python disk_scheduling.py --head 100 --direction down
+The project uses Python's unittest module to test the five algorithms.
 
-Options: `--head` (starting track, default 53), `--max-track` (default 199), `--direction up|down` (for SCAN and LOOK).
+To run the tests, use:
 
-### Test
+python -m unittest test_module2.py
 
-    python -m pytest
+The project includes three input test files and an edge case where the disk head starts at cylinder 0.
 
-Hand-checked answers (head 53): FCFS 640, SSTF 236, SCAN 331, C-SCAN 382, LOOK 299.
+## 8. Performance Measurement
 
-### Files
+The simulator measures the total head movement in cylinders.
 
-- `disk_scheduling.py`: the 5 algorithms and the comparison table
-- `disk_input.py`: loads CSV, JSON and TXT files and reports bad records
-- `disk_visual.py`: charts of the head paths and a total comparison bar chart
-- `test_disk_scheduling.py`: unit tests
-- `disk_test_1.csv`, `disk_test_2.json`: textbook data
-- `disk_test_3.txt`: edge case with bad records (-5, 250, abc)
+It compares the results of all five algorithms and identifies the algorithm with the lowest total head movement.
 
-### Notes
+## 9. Visualisation
 
-- Duplicate requests are removed on purpose.
-- C-SCAN always sweeps upward.
+Matplotlib is used to display a bar chart showing the total head movement of each algorithm.
 
----
+This makes it easier to compare their performance.
 
-## AI use
+## 10. Conclusion
 
-**Module 2 (disk scheduling):** I used Claude (an AI tool) to review my code against the project requirements, to help add the LOOK algorithm, the comparison table, the command-line options and the chart, and to explain how the algorithms work. I checked the results against the hand-worked textbook answers (FCFS 640, SSTF 236, SCAN 331, C-SCAN 382, LOOK 299), ran the unit tests myself, and I can explain every part of the code.
+The Disk Scheduling Simulator demonstrates how different disk scheduling algorithms handle disk requests.
 
-**Module 1 (file allocation):** (Awande should write here how he used AI, or write "No AI tools were used".)
+It helps users understand how the choice of algorithm and changes in disk parameters affect total head movement.
