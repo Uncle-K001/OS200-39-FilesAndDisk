@@ -75,12 +75,44 @@ def run(data, allocator):
         print(map_str(disk))
     return disk, results
 
+
 def internal_frag(size_kb, block_kb):
     return ceil(size_kb / block_kb) * block_kb - size_kb
 
 
 def read_cost(method, n):
     return {"contiguous": 1, "linked": n, "indexed": 2}[method]
+
+
+def show_disks(data):
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+    methods = [("Contiguous", alloc_contiguous),
+               ("Linked", alloc_linked),
+               ("Indexed", alloc_indexed)]
+    colors = {}
+    palette = ["tab:blue", "tab:orange", "tab:green", "tab:red",
+               "tab:purple", "tab:brown", "tab:pink", "tab:olive"]
+    fig, axes = plt.subplots(len(methods), 1, figsize=(10, 5))
+    for ax, (title, alloc) in zip(axes, methods):
+        disk, _ = run(data, alloc)
+        for i, b in enumerate(disk.blocks):
+            if b is None:
+                color = "lightgrey"
+            else:
+                if b not in colors:
+                    colors[b] = palette[len(colors) % len(palette)]
+                color = colors[b]
+            ax.add_patch(Rectangle((i, 0), 1, 1, facecolor=color,
+                                   edgecolor="black"))
+            if b:
+                ax.text(i + 0.5, 0.5, b, ha="center", va="center")
+        ax.set_xlim(0, len(disk.blocks))
+        ax.set_ylim(0, 1)
+        ax.set_title(title, fontsize=10)
+        ax.axis("off")
+    plt.tight_layout()
+    plt.show()
 
 
 if __name__ == "__main__":
@@ -90,5 +122,4 @@ if __name__ == "__main__":
                     ("indexed", alloc_indexed)]:
         print("---", name)
         print(run(data, f)[1])
-        
-        
+    show_disks(data)
