@@ -115,6 +115,67 @@ def show_disks(data):
     plt.show()
 
 
+def draw_disks(axes, data):
+    from matplotlib.patches import Rectangle
+    methods = [("Contiguous", alloc_contiguous),
+               ("Linked", alloc_linked),
+               ("Indexed", alloc_indexed)]
+    palette = ["tab:blue", "tab:orange", "tab:green", "tab:red",
+               "tab:purple", "tab:brown", "tab:pink", "tab:olive"]
+    colors = {}
+    for ax, (title, alloc) in zip(axes, methods):
+        ax.clear()
+        disk, results = run(data, alloc)
+        failed = [n for n, ok in results if not ok]
+        for i, b in enumerate(disk.blocks):
+            if b is None:
+                color = "lightgrey"
+            else:
+                if b not in colors:
+                    colors[b] = palette[len(colors) % len(palette)]
+                color = colors[b]
+            ax.add_patch(Rectangle((i, 0), 1, 1, facecolor=color,
+                                   edgecolor="black"))
+            if b:
+                ax.text(i + 0.5, 0.5, b, ha="center", va="center")
+        ax.set_xlim(0, len(disk.blocks))
+        ax.set_ylim(0, 1)
+        if failed:
+            title += "  (failed: " + ", ".join(failed) + ")"
+        ax.set_title(title, fontsize=10)
+        ax.axis("off")
+
+
+def interactive_view(data):
+    import matplotlib.pyplot as plt
+    from matplotlib.widgets import TextBox, Button
+    fig, axes = plt.subplots(3, 1, figsize=(10, 6))
+    fig.subplots_adjust(bottom=0.25, hspace=0.5)
+    state = dict(data)
+    draw_disks(axes, state)
+    box_disk = TextBox(fig.add_axes([0.2, 0.08, 0.12, 0.06]),
+                       "Disk blocks ", initial=str(data["disk_blocks"]))
+    box_block = TextBox(fig.add_axes([0.55, 0.08, 0.12, 0.06]),
+                        "Block KB ", initial=str(data["block_size_kb"]))
+    button = Button(fig.add_axes([0.78, 0.08, 0.14, 0.06]), "Rerun")
+
+    def rerun(event):
+        try:
+            disk_blocks = int(box_disk.text)
+            block_kb = int(box_block.text)
+        except ValueError:
+            return
+        if disk_blocks <= 0 or block_kb <= 0:
+            return
+        state["disk_blocks"] = disk_blocks
+        state["block_size_kb"] = block_kb
+        draw_disks(axes, state)
+        fig.canvas.draw_idle()
+
+    button.on_clicked(rerun)
+    plt.show()
+    
+
 if __name__ == "__main__":
     data = load("data/test3.json")
     for name, f in [("contiguous", alloc_contiguous),
@@ -122,4 +183,4 @@ if __name__ == "__main__":
                     ("indexed", alloc_indexed)]:
         print("---", name)
         print(run(data, f)[1])
-    show_disks(data)
+    interactive_view(data)
