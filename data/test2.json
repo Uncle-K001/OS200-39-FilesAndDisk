@@ -1,0 +1,11 @@
+
+{"disk_blocks": 20, "block_size_kb": 4,
+ "operations": [
+  {"op": "create", "name": "A", "size_kb": 20},
+  {"op": "create", "name": "B", "size_kb": 8},
+  {"op": "create", "name": "C", "size_kb": 12},
+  {"op": "create", "name": "D", "size_kb": 16},
+  {"op": "delete", "name": "B"},
+  {"op": "create", "name": "E", "size_kb": 12},
+  {"op": "create", "name": "F", "size_kb": 8}
+ ]}
